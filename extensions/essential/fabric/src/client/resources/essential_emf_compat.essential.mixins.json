@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "strm.essentialemfcompat.mixin",
+  "compatibilityLevel": "JAVA_${targetJavaVersion}",
+  "client": [
+    "EssentialModelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

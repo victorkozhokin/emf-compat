@@ -104,6 +104,16 @@ project(":nea-fabric-26.2").projectDir = file("extensions/nea/fabric/26.2")
 include("nea-fabric-26.3")
 project(":nea-fabric-26.3").projectDir = file("extensions/nea/fabric/26.3")
 
+// Essential addon: Essential cosmetics on EMF-animated player models.
+include("essential-fabric-1.21.11")
+project(":essential-fabric-1.21.11").projectDir = file("extensions/essential/fabric/1.21.11")
+include("essential-fabric-26.1.2")
+project(":essential-fabric-26.1.2").projectDir = file("extensions/essential/fabric/26.1.2")
+include("essential-fabric-26.2")
+project(":essential-fabric-26.2").projectDir = file("extensions/essential/fabric/26.2")
+include("essential-fabric-26.3")
+project(":essential-fabric-26.3").projectDir = file("extensions/essential/fabric/26.3")
+
 // Immersive Melodies addon.
 include("immersive-melodies-fabric-1.21.1")
 project(":immersive-melodies-fabric-1.21.1").projectDir = file("extensions/immersive_melodies/fabric/1.21.1")

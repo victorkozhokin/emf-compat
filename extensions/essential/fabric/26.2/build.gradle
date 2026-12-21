@@ -1,0 +1,6 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+apply from: '../common.gradle'
