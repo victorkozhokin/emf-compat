@@ -1,5 +1,6 @@
 package strm.essentialemfcompat;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -27,6 +28,18 @@ public class EssentialMixins implements PreLaunchEntrypoint {
     @Override
     public void onPreLaunch() {
         add();
+    }
+
+    static void checkTargets() {
+        if (!selected) return;
+        try {
+            String missing = EssentialTargets.missing();
+            if (missing != null) {
+                LOG.warn("Missing Essential cosmetics hook target ({}). Cosmetics may not follow EMF.", missing);
+            }
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("Could not verify Essential's cosmetics renderer ({})", e.toString());
+        }
     }
 
     /** Adds the config if Essential is installed and it has not been added yet. */
