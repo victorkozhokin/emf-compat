@@ -24,7 +24,7 @@
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
-    "entity_model_features": ">=3.2.4",
+    "entity_model_features": ">=${emf_version}",
     "emf_compat_core": ">=2.3.0"
   },
   "suggests": {

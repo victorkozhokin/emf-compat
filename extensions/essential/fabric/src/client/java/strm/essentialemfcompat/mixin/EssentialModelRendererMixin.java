@@ -30,8 +30,12 @@ public abstract class EssentialModelRendererMixin {
 
     // Essential also calls render directly for previews and first-person arms. Only its
     // player layer submission follows the setup already performed by LivingEntityRenderer.
-    @WrapMethod(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;"
-            + "ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V", require = 0)
+    // The typed override is called render in Essential 1.5.3 on 1.21.11 and submit on 26.x.
+    // Always use its full descriptor to exclude the bridge and the internal render overload.
+    @WrapMethod(method = {
+            "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
+            "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V"
+    }, require = 0)
     private void essentialemfcompat$submit(PoseStack matrices, SubmitNodeCollector collector, int light,
                                             AvatarRenderState state, float yaw, float pitch, Operation<Void> original) {
         AvatarRenderState previous = essentialemfcompat$submitting;

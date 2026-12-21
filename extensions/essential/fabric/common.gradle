@@ -1,0 +1,121 @@
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = archives_base_name
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+sourceSets {
+    main.resources.srcDir '../src/main/resources'
+    client.java.srcDir '../src/client/java'
+    client.resources.srcDir '../src/client/resources'
+    test.java.srcDir '../src/test/java'
+}
+
+repositories {
+    mavenLocal()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    // Essential is loaded dynamically, so only the Minecraft types in its renderer are needed.
+    def remapped = plugins.hasPlugin('net.fabricmc.fabric-loom-remap')
+    if (remapped) {
+        mappings loom.officialMojangMappings()
+    }
+    def mods = remapped ? 'modImplementation' : 'implementation'
+    def optional = remapped ? 'modCompileOnly' : 'compileOnly'
+    add(mods, "net.fabricmc:fabric-loader:${loader_version}")
+    add(mods, "net.fabricmc.fabric-api:fabric-api:${fabric_version}")
+    add(mods, project(":core-fabric-${minecraft_version}"))
+    add(optional, "maven.modrinth:entity-model-features:${emf_version}-fabric-${emf_mc_version}")
+    add(optional, "maven.modrinth:entitytexturefeatures:${etf_version}-fabric-${emf_mc_version}")
+
+    testImplementation sourceSets.client.output
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+processResources {
+    inputs.property "emf_version", emf_version
+    inputs.property "version", version
+    inputs.property "minecraft_version", minecraft_version
+    inputs.property "loader_version", loader_version
+    inputs.property "mod_id", mod_id
+    inputs.property "mod_name", mod_name
+    inputs.property "mod_description", mod_description
+    filteringCharset = "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand([
+                "emf_version"      : emf_version,
+                "version"          : version,
+                "minecraft_version": minecraft_version,
+                "loader_version"   : loader_version,
+                "mod_id"           : mod_id,
+                "mod_name"         : mod_name,
+                "mod_description"  : mod_description
+        ])
+    }
+}
+
+def targetJavaVersion = target_java_version.toInteger()
+processClientResources {
+    inputs.property 'targetJavaVersion', targetJavaVersion
+    filesMatching('essential_emf_compat.essential.mixins.json') {
+        expand(targetJavaVersion: targetJavaVersion)
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release.set(targetJavaVersion)
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+    withSourcesJar()
+}
+
+jar {
+    from(rootProject.file("LICENSE")) {
+        rename { "${it}_${archives_base_name}" }
+    }
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = archives_base_name
+            from components.java
+        }
+    }
+}

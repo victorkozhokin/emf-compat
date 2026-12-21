@@ -2,7 +2,7 @@
   "required": false,
   "minVersion": "0.8",
   "package": "strm.essentialemfcompat.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_${targetJavaVersion}",
   "client": [
     "EssentialModelRendererMixin"
   ],
