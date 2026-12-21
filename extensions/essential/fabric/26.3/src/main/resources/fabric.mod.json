@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "STRadaT",
+    "Hiveko"
+  ],
+  "contact": {},
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "strm.essentialemfcompat.EssentialEMFCompatClient"
+    ],
+    "preLaunch": [
+      "strm.essentialemfcompat.EssentialMixins"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "entity_model_features": ">=3.2.4",
+    "emf_compat_core": ">=2.3.0"
+  },
+  "suggests": {
+    "essential-container": "*"
+  }
+}
