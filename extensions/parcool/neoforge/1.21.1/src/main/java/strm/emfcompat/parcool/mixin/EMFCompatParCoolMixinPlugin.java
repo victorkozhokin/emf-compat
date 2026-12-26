@@ -35,7 +35,7 @@ public class EMFCompatParCoolMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.equals("strm.emfcompat.parcool.mixin.ParCool3AnimationMixin")) {
+        if (mixinClassName.startsWith("strm.emfcompat.parcool.mixin.ParCool3")) {
             return parCool3Loaded;
         }
         if (mixinClassName.startsWith("strm.emfcompat.parcool.mixin.ParCool4")) {
