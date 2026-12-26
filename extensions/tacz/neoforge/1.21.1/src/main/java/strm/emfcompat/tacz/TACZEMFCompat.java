@@ -5,10 +5,10 @@ import strm.emfcompat.core.ConfigRegistry;
 import strm.emfcompat.core.EMFCompatConfig;
 
 /**
- * TACZ extension entry point. All rendering work is done by the mixins
+ * TACZ extension entry point. Third-person rendering work is done by the mixins
  * ({@code PlayerModelMixin} captures gun arm/head poses into the core
  * {@code PoseManager}; core restores them onto EMF models). This class also
- * registers the TACZ config tab.
+ * registers the TACZ config tab and the first-person gun animation hook.
  */
 @Mod(TACZEMFCompat.MOD_ID)
 public class TACZEMFCompat {
@@ -21,6 +21,7 @@ public class TACZEMFCompat {
     public static final String KEY_BODY_FOLLOW_ARMS = "tacz.bodyFollowArms";
 
     public TACZEMFCompat() {
+        TACZAnimationHook.register();
         ConfigRegistry.section(MOD_ID, "TACZ")
                 .addBoolean(KEY_ENABLED, "EMF compatibility", true,
                         "On", "Apply EMF compatibility to TACZ (gun arm poses and head aim).",

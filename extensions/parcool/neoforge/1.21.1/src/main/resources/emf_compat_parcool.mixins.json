@@ -12,6 +12,7 @@
   ],
   "client": [
     "ParCool3AnimationMixin",
+    "ParCool3CrawlVariableMixin",
     "ParCool4PlayerModelMixin",
     "ParCool4AnimatorAccessor",
     "ParCool4ProcessorAccessor",
