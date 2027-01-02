@@ -1,8 +1,6 @@
 package strm.essentialemfcompat;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
@@ -22,8 +20,7 @@ import org.spongepowered.asm.mixin.Mixins;
 public class EssentialMixins implements PreLaunchEntrypoint {
     private static final Logger LOG = LoggerFactory.getLogger("EMF Compat: Essential");
     private static final String CONFIG = "essential_emf_compat.essential.mixins.json";
-    private static boolean queued;
-    private static boolean selected;
+    private static final MixinRegistration REGISTRATION = new MixinRegistration();
 
     @Override
     public void onPreLaunch() {
@@ -31,11 +28,17 @@ public class EssentialMixins implements PreLaunchEntrypoint {
     }
 
     static void checkTargets() {
-        if (!selected) return;
+        if (!REGISTRATION.selected()) return;
         try {
             String missing = EssentialTargets.missing();
             if (missing != null) {
                 LOG.warn("Missing Essential cosmetics hook target ({}). Cosmetics may not follow EMF.", missing);
+            }
+            if (EssentialTargets.wingHookMissing()) {
+                LOG.warn("Missing Essential wings hook target. Elytra Contrails keeps the elytra's wing tips.");
+            }
+            if (EssentialTargets.boneHookMissing()) {
+                LOG.warn("Missing Essential bone hook target. Double wings leave two trails.");
             }
         } catch (IOException | RuntimeException e) {
             LOG.warn("Could not verify Essential's cosmetics renderer ({})", e.toString());
@@ -44,21 +47,14 @@ public class EssentialMixins implements PreLaunchEntrypoint {
 
     /** Adds the config if Essential is installed and it has not been added yet. */
     public static synchronized void add() {
-        if (selected || !FabricLoader.getInstance().isModLoaded("essential")) return;
+        if (REGISTRATION.selected() || !FabricLoader.getInstance().isModLoaded("essential")) return;
         try {
-            if (!queued) {
-                Mixins.addConfiguration(CONFIG);
-                queued = true;
+            if (REGISTRATION.register(() -> Mixins.addConfiguration(CONFIG), () -> {
+                MixinEnvironment environment = MixinEnvironment.getDefaultEnvironment();
+                MixinRegistration.select(environment.getActiveTransformer(), MixinEnvironment.class, environment);
+            })) {
+                LOG.info("Registered Essential cosmetics mixin configuration");
             }
-            Object transformer = MixinEnvironment.getDefaultEnvironment().getActiveTransformer();
-            Field processorField = transformer.getClass().getDeclaredField("processor");
-            processorField.setAccessible(true);
-            Object processor = processorField.get(transformer);
-            Method select = processor.getClass().getDeclaredMethod("select", MixinEnvironment.class);
-            select.setAccessible(true);
-            select.invoke(processor, MixinEnvironment.getDefaultEnvironment());
-            selected = true;
-            LOG.info("Registered Essential cosmetics mixin configuration");
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOG.warn("Could not select the Essential cosmetics mixin configuration ({})", e.toString());
         }

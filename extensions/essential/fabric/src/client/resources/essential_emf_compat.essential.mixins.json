@@ -4,7 +4,9 @@
   "package": "strm.essentialemfcompat.mixin",
   "compatibilityLevel": "JAVA_${targetJavaVersion}",
   "client": [
-    "EssentialModelRendererMixin"
+    "BoneMixin",${queuedGeometry}
+    "EssentialModelRendererMixin",
+    "ModelInstanceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

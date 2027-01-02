@@ -5,7 +5,6 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.player.PlayerModel;
 import org.junit.jupiter.api.Test;
-import strm.emfcompat.core.EMFCompatCore;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,19 +29,6 @@ class CosmeticPoseTest {
             for (int i = 0; i < parts.size(); i++) check(parts.get(i), i);
             pose.runKeepingPose(model, model::resetPose);
             for (int i = 0; i < parts.size(); i++) check(parts.get(i), i);
-        }
-    }
-
-    @Test
-    void globalSwitchGatesCosmeticsWithoutChangingTheStoredSetting() {
-        boolean previous = EMFCompatCore.isCompatEnabled();
-        try {
-            EMFCompatCore.setCompatEnabled(false);
-            assertFalse(EssentialEMFCompatClient.cosmeticsFollowEmf());
-            EMFCompatCore.setCompatEnabled(true);
-            assertTrue(EssentialEMFCompatClient.cosmeticsFollowEmf());
-        } finally {
-            EMFCompatCore.setCompatEnabled(previous);
         }
     }
 

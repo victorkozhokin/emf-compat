@@ -17,6 +17,20 @@ final class EssentialTargets {
         return missing(read("/gg/essential/cosmetics/EssentialModelRenderer.class", 0));
     }
 
+    /** The hook that finds the wings (ModelInstanceMixin). */
+    static boolean wingHookMissing() throws IOException {
+        return read("/gg/essential/model/ModelInstance.class", ClassReader.SKIP_CODE).methods.stream()
+                .noneMatch(m -> m.name.equals("render"))
+                || (PlayerCosmetics.LIVE_PLAYER != null && read("/gg/essential/model/BedrockModel.class",
+                        ClassReader.SKIP_CODE).methods.stream().noneMatch(m -> m.name.equals("render$render")));
+    }
+
+    /** The hook that tells the parts of the wings apart (BoneMixin). */
+    static boolean boneHookMissing() throws IOException {
+        return read("/gg/essential/model/Bone.class", ClassReader.SKIP_CODE).methods.stream()
+                .noneMatch(m -> m.name.matches("render(-[\\w-]+)?"));
+    }
+
     static String missing(ClassNode renderer) throws IOException {
         // Read the packaged annotations so that Loom's remapped selectors are checked too.
         var mixin = read("mixin/EssentialModelRendererMixin.class", ClassReader.SKIP_CODE);

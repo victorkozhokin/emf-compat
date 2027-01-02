@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import strm.essentialemfcompat.CosmeticPose;
 import strm.essentialemfcompat.EssentialEMFCompatClient;
+import strm.essentialemfcompat.WingCapture;
 import traben.entity_model_features.EMFAnimationApi;
 
 /**
@@ -34,6 +35,8 @@ public abstract class EssentialModelRendererMixin {
     // Always use its full descriptor to exclude the bridge and the internal render overload.
     @WrapMethod(method = {
             "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
+            // Essential is loaded after Loom remapping. Include its production Fabric descriptor.
+            "render(Lnet/minecraft/class_4587;Lnet/minecraft/class_11659;ILnet/minecraft/class_10055;FF)V",
             "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V"
     }, require = 0)
     private void essentialemfcompat$submit(PoseStack matrices, SubmitNodeCollector collector, int light,
@@ -41,7 +44,7 @@ public abstract class EssentialModelRendererMixin {
         AvatarRenderState previous = essentialemfcompat$submitting;
         essentialemfcompat$submitting = state;
         try {
-            original.call(matrices, collector, light, state, yaw, pitch);
+            original.call(matrices, WingCapture.collector(collector, matrices, state), light, state, yaw, pitch);
         } finally {
             essentialemfcompat$submitting = previous;
         }

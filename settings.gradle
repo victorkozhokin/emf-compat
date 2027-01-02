@@ -105,6 +105,8 @@ include("nea-fabric-26.3")
 project(":nea-fabric-26.3").projectDir = file("extensions/nea/fabric/26.3")
 
 // Essential addon: Essential cosmetics on EMF-animated player models.
+include("essential-fabric-1.21.1")
+project(":essential-fabric-1.21.1").projectDir = file("extensions/essential/fabric/1.21.1")
 include("essential-fabric-1.21.11")
 project(":essential-fabric-1.21.11").projectDir = file("extensions/essential/fabric/1.21.11")
 include("essential-fabric-26.1.2")

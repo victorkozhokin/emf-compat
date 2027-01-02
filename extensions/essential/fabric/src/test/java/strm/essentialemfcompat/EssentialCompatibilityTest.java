@@ -1,6 +1,7 @@
 package strm.essentialemfcompat;
 
 import org.junit.jupiter.api.Test;
+import strm.emfcompat.core.EMFCompatCore;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -12,6 +13,19 @@ import java.util.HashMap;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EssentialCompatibilityTest {
+    @Test
+    void globalSwitchGatesCosmeticsWithoutChangingTheStoredSetting() {
+        boolean previous = EMFCompatCore.isCompatEnabled();
+        try {
+            EMFCompatCore.setCompatEnabled(false);
+            assertFalse(EssentialEMFCompatClient.cosmeticsFollowEmf());
+            EMFCompatCore.setCompatEnabled(true);
+            assertTrue(EssentialEMFCompatClient.cosmeticsFollowEmf());
+        } finally {
+            EMFCompatCore.setCompatEnabled(previous);
+        }
+    }
+
     @Test
     void migrationPreservesExplicitValuesAndRunsOnlyOnce() {
         var options = new HashMap<String, Boolean>();
@@ -32,6 +46,16 @@ class EssentialCompatibilityTest {
     void detectsEitherMissingTargetAndIgnoresBridgeOverloads() throws IOException {
         var renderer = new ClassNode();
         var layer = new MethodNode();
+        if (PlayerCosmetics.LIVE_PLAYER != null) {
+            layer.name = "render";
+            layer.desc = "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;"
+                    + "ILnet/minecraft/client/player/AbstractClientPlayer;FFFFFF)V";
+            renderer.methods.add(layer);
+            assertNull(EssentialTargets.missing(renderer));
+            layer.desc = layer.desc.replace("AbstractClientPlayer", "Entity");
+            assertEquals("player layer submission", EssentialTargets.missing(renderer));
+            return;
+        }
         layer.name = "submit";
         layer.desc = "(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;"
                 + "ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V";

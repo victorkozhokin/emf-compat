@@ -20,6 +20,12 @@
       "strm.essentialemfcompat.EssentialMixins"
     ]
   },
+  "mixins": [
+    {
+      "config": "essential_emf_compat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
@@ -28,6 +34,7 @@
     "emf_compat_core": ">=2.3.0"
   },
   "suggests": {
-    "essential-container": "*"
+    "essential-container": "*",
+    "elytratrails": ">=${contrails_minimum}"
   }
 }

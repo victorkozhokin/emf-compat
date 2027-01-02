@@ -19,6 +19,13 @@ loom {
 sourceSets {
     main.resources.srcDir '../src/main/resources'
     client.java.srcDir '../src/client/java'
+    if (minecraft_version != '1.21.1') {
+        client.java.srcDir '../src/modern/java'
+        test.java.srcDir '../src/test/modern/java'
+    }
+    if (minecraft_version in ['26.2', '26.3']) {
+        client.java.srcDir '../src/contrails16/java'
+    }
     client.resources.srcDir '../src/client/resources'
     test.java.srcDir '../src/test/java'
 }
@@ -53,7 +60,13 @@ dependencies {
     add(optional, "maven.modrinth:entity-model-features:${emf_version}-fabric-${emf_mc_version}")
     add(optional, "maven.modrinth:entitytexturefeatures:${etf_version}-fabric-${emf_mc_version}")
 
+    // Elytra Contrails, optional: the trails of Essential wings (WingTipSamplerMixin).
+    add(optional, "maven.modrinth:dWMHBEAQ:${contrails_version}")
+
     testImplementation sourceSets.client.output
+    // Use Loom's mapped Contrails and game classes in tests as well.
+    sourceSets.test.compileClasspath += sourceSets.client.compileClasspath
+    sourceSets.test.runtimeClasspath += sourceSets.client.compileClasspath
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -62,7 +75,9 @@ tasks.named('test', Test) {
     useJUnitPlatform()
 }
 
+def contrailsMinimum = project.findProperty("contrails_minimum") ?: "1.6.0"
 processResources {
+    inputs.property "contrails_minimum", contrailsMinimum
     inputs.property "emf_version", emf_version
     inputs.property "version", version
     inputs.property "minecraft_version", minecraft_version
@@ -74,6 +89,7 @@ processResources {
 
     filesMatching("fabric.mod.json") {
         expand([
+                "contrails_minimum": contrailsMinimum,
                 "emf_version"      : emf_version,
                 "version"          : version,
                 "minecraft_version": minecraft_version,
@@ -87,9 +103,13 @@ processResources {
 
 def targetJavaVersion = target_java_version.toInteger()
 processClientResources {
+    def entitySampler = minecraft_version == '1.21.1' ? '' : '\n    "EntitySamplerMixin",'
+    def queuedGeometry = minecraft_version == '1.21.1' ? '\n    "QueuedGeometryMixin",' : ''
+    inputs.property 'queuedGeometry', queuedGeometry
+    inputs.property 'entitySampler', entitySampler
     inputs.property 'targetJavaVersion', targetJavaVersion
-    filesMatching('essential_emf_compat.essential.mixins.json') {
-        expand(targetJavaVersion: targetJavaVersion)
+    filesMatching('essential_emf_compat.*.mixins.json') {
+        expand(targetJavaVersion: targetJavaVersion, entitySampler: entitySampler, queuedGeometry: queuedGeometry)
     }
 }
 tasks.withType(JavaCompile).configureEach {
