@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "strm.essentialemfcompat.mixin",
+  "compatibilityLevel": "JAVA_${targetJavaVersion}",
+  "client": [
+    "BoneMixin",${queuedGeometry}
+    "EssentialModelRendererMixin",
+    "ModelInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

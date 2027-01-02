@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "STRadaT",
+    "Hiveko"
+  ],
+  "contact": {},
+  "license": "GPL-3.0",
+  "icon": "icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "strm.essentialemfcompat.EssentialEMFCompatClient"
+    ],
+    "preLaunch": [
+      "strm.essentialemfcompat.EssentialMixins"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "essential_emf_compat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "entity_model_features": ">=${emf_version}",
+    "emf_compat_core": ">=2.3.0"
+  },
+  "suggests": {
+    "essential-container": "*",
+    "elytratrails": ">=${contrails_minimum}"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "strm.essentialemfcompat.mixin",
+  "compatibilityLevel": "JAVA_${targetJavaVersion}",
+  "client": [
+    "WingTipSamplerMixin",${entitySampler}
+    "WingsLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
